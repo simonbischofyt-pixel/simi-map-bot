@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "*/15 * * * *" # alle 15 Minuten
   workflow_dispatch: # manuell starten über "Run workflow"
+    inputs:
+      test:
+        description: "Nur Webhooks testen (schickt je eine Testnachricht)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -16,21 +21,35 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      CREATOR_CODE: simiat
+      WEBHOOK_MAP_CODES: ${{ secrets.WEBHOOK_MAP_CODES }}
+      WEBHOOK_MAP_UPDATES: ${{ secrets.WEBHOOK_MAP_UPDATES }}
     steps:
+      - name: Webhooks testen
+        if: ${{ inputs.test }}
+        run: |
+          curl -sSf -H "Content-Type: application/json" \
+            -d '{"username":"Simi Map-Bot","content":"✅ Test: Das ist der Webhook WEBHOOK_MAP_CODES (sollte in #map-codes landen)."}' \
+            "$WEBHOOK_MAP_CODES"
+          curl -sSf -H "Content-Type: application/json" \
+            -d '{"username":"Simi Map-Bot","content":"✅ Test: Das ist der Webhook WEBHOOK_MAP_UPDATES (sollte in #map-updates landen)."}' \
+            "$WEBHOOK_MAP_UPDATES"
+
       - uses: actions/checkout@v4
+        if: ${{ !inputs.test }}
 
       - uses: actions/setup-node@v4
+        if: ${{ !inputs.test }}
         with:
           node-version: 20
 
       - name: Maps prüfen
-        env:
-          CREATOR_CODE: simiat
-          WEBHOOK_MAP_CODES: ${{ secrets.WEBHOOK_MAP_CODES }}
-          WEBHOOK_MAP_UPDATES: ${{ secrets.WEBHOOK_MAP_UPDATES }}
+        if: ${{ !inputs.test }}
         run: node check-maps.mjs
 
       - name: Stand speichern
+        if: ${{ !inputs.test }}
         run: |
           if ! git diff --quiet state.json; then
             git config user.name "map-bot"
