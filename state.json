@@ -1,5 +1,5 @@
 {
-  "newestSeenCode": "2206-0620-4503",
+  "newestSeenCode": "3979-5122-5999",
   "islands": {
     "8400-7316-5108": {
       "title": "معارك السلاحف TURTLE FIGHTS",
@@ -132,6 +132,15 @@
         "respawn",
         "winterfest",
         "strategy"
+      ]
+    },
+    "8374-2980-1639": {
+      "title": "💣 BOOM ISLAND 🚀",
+      "tags": [
+        "action",
+        "party world",
+        "physics",
+        "atmospheric"
       ]
     }
   },
